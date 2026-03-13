@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmad Salah</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dim: #7a6030;
+    --deep: #03020f;
+    --indigo: #0a0520;
+    --purple: #1a0a3a;
+    --teal: #0d3048;
+    --glow: rgba(201,168,76,0.18);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--deep);
+    font-family: 'Cormorant Garamond', serif;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s;
+    box-shadow: 0 0 16px 4px var(--gold);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.5);
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.18s ease;
+  }
+
+  /* Canvas background */
+  canvas#cosmos {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* Aurora overlay */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora-band {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.13;
+    animation: drift linear infinite;
+  }
+  .a1 { width: 120vw; height: 60vh; background: radial-gradient(ellipse, #2d1b69, transparent 70%); top: -10%; left: -10%; animation-duration: 22s; }
+  .a2 { width: 100vw; height: 50vh; background: radial-gradient(ellipse, #0d4f6e, transparent 70%); top: 20%; right: -20%; animation-duration: 28s; animation-direction: reverse; }
+  .a3 { width: 80vw; height: 40vh; background: radial-gradient(ellipse, #1a0a3a, transparent 70%); bottom: 0%; left: 10%; animation-duration: 18s; }
+  .a4 { width: 60vw; height: 30vh; background: radial-gradient(ellipse, #7a6030, transparent 70%); top: 40%; left: 30%; animation-duration: 35s; opacity: 0.07; }
+
+  @keyframes drift {
+    0% { transform: translateX(0) translateY(0) scale(1); }
+    33% { transform: translateX(4vw) translateY(-3vh) scale(1.05); }
+    66% { transform: translateX(-3vw) translateY(5vh) scale(0.97); }
+    100% { transform: translateX(0) translateY(0) scale(1); }
+  }
+
+  /* Sacred geometry rings */
+  .geo-ring {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.08);
+    pointer-events: none;
+    z-index: 2;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: spin-ring linear infinite;
+  }
+  .geo-ring:nth-child(1) { width: 95vmin; height: 95vmin; animation-duration: 120s; border-color: rgba(201,168,76,0.05); }
+  .geo-ring:nth-child(2) { width: 75vmin; height: 75vmin; animation-duration: 80s; animation-direction: reverse; border-color: rgba(201,168,76,0.07); }
+  .geo-ring:nth-child(3) { width: 55vmin; height: 55vmin; animation-duration: 60s; border-color: rgba(201,168,76,0.06); }
+  .geo-ring:nth-child(4) { width: 38vmin; height: 38vmin; animation-duration: 45s; animation-direction: reverse; border-color: rgba(201,168,76,0.1); }
+
+  @keyframes spin-ring {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  /* Main container */
+  .container {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* Music overlay */
+  .music-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    cursor: pointer;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  .music-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .music-sigil {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: pulse-sigil 2s ease-in-out infinite;
+  }
+  .music-sigil::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.3);
+    animation: pulse-sigil 2s ease-in-out infinite 0.4s;
+  }
+  .music-sigil::after {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.15);
+    animation: pulse-sigil 2s ease-in-out infinite 0.8s;
+  }
+  @keyframes pulse-sigil {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.7; }
+  }
+  .music-sigil svg { width: 36px; height: 36px; fill: var(--gold); }
+  .music-overlay p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+    color: rgba(201,168,76,0.7);
+    text-transform: uppercase;
+  }
+
+  /* Profile image */
+  .profile-wrap {
+    position: relative;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.5s forwards;
+  }
+  .profile-hexagon {
+    width: 130px; height: 130px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hex-border {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 0deg, var(--gold), transparent 30%, var(--gold) 60%, transparent 80%, var(--gold));
+    border-radius: 50%;
+    animation: spin-ring 8s linear infinite;
+    opacity: 0.7;
+  }
+  .hex-border-inner {
+    position: absolute;
+    inset: 3px;
+    background: var(--deep);
+    border-radius: 50%;
+  }
+  .profile-img {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    object-fit: cover;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    filter: brightness(0.95) contrast(1.05);
+  }
+  .profile-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Name */
+  .name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    font-weight: 700;
+    color: transparent;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, #8b6914 70%, var(--gold-light) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    letter-spacing: 0.08em;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.8s forwards;
+    text-shadow: none;
+    position: relative;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1s forwards;
+  }
+  .divider-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold)); }
+  .divider-line.right { background: linear-gradient(90deg, var(--gold), var(--gold-dim), transparent); }
+  .divider-gem {
+    width: 7px; height: 7px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  /* Tagline */
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+    color: rgba(201,168,76,0.65);
+    letter-spacing: 0.15em;
+    text-align: center;
+    max-width: 320px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1.1s forwards;
+  }
+
+  /* Social links */
+  .socials {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(320px, 90vw);
+    margin-top: 28px;
+  }
+  .social-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    text-decoration: none;
+    overflow: hidden;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: rgba(10,5,32,0.6);
+    backdrop-filter: blur(12px);
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .social-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.06), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+  .social-btn:hover::before { transform: translateX(100%); }
+  .social-btn:hover {
+    border-color: rgba(201,168,76,0.6);
+    background: rgba(201,168,76,0.08);
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.15), inset 0 0 20px rgba(201,168,76,0.05);
+  }
+  .social-btn:hover .btn-icon { transform: scale(1.15) rotate(5deg); }
+
+  .btn-icon {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .btn-icon svg { width: 22px; height: 22px; }
+  .btn-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: rgba(201,168,76,0.85);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .btn-corner {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-color: var(--gold-dim);
+    border-style: solid;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+  .btn-corner.tl { top: 4px; left: 4px; border-width: 1px 0 0 1px; }
+  .btn-corner.tr { top: 4px; right: 4px; border-width: 1px 1px 0 0; }
+  .btn-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 1px 1px; }
+  .btn-corner.br { bottom: 4px; right: 4px; border-width: 0 1px 1px 0; }
+  .social-btn:hover .btn-corner { opacity: 1; border-color: var(--gold); }
+
+  /* Stagger animation for buttons */
+  .social-btn:nth-child(1) { animation: fadeUp 0.8s ease 1.4s forwards; }
+  .social-btn:nth-child(2) { animation: fadeUp 0.8s ease 1.6s forwards; }
+  .social-btn:nth-child(3) { animation: fadeUp 0.8s ease 1.8s forwards; }
+  .social-btn:nth-child(4) { animation: fadeUp 0.8s ease 2.0s forwards; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer */
+  .footer {
+    position: fixed;
+    bottom: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: rgba(201,168,76,0.25);
+    text-transform: uppercase;
+    z-index: 10;
+    opacity: 0;
+    animation: fadeUp 1s ease 2.5s forwards;
+  }
+
+  /* Floating particles via pseudo-element overlay */
+  .particles-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Music overlay -->
+<div class="music-overlay" id="musicOverlay">
+  <div class="music-sigil">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+  </div>
+  <p>Touch to Enter</p>
+</div>
+
+<!-- Cosmos canvas -->
+<canvas id="cosmos"></canvas>
+
+<!-- Aurora -->
+<div class="aurora">
+  <div class="aurora-band a1"></div>
+  <div class="aurora-band a2"></div>
+  <div class="aurora-band a3"></div>
+  <div class="aurora-band a4"></div>
+</div>
+
+<!-- Sacred geometry rings -->
+<div class="geo-rings">
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+</div>
+
+<!-- Particles canvas -->
+<canvas class="particles-canvas" id="particles"></canvas>
+
+<!-- Audio -->
+<audio id="bgMusic" loop>
+  <source src="music.wav" type="audio/wav">
+</audio>
+
+<!-- Main content -->
+<div class="container">
+  <div class="profile-wrap">
+    <div class="profile-hexagon">
+      <div class="hex-border"></div>
+      <div class="hex-border-inner"></div>
+      <img class="profile-img" src="https://i.ibb.co/Kp78HDXB/image.jpg" 
+           onerror="this.src='https://via.placeholder.com/120/03020f/c9a84c?text=AS'" 
+           alt="Ahmad Salah">
+      <div class="profile-glow"></div>
+    </div>
+  </div>
+
+  <div class="name">Ahmad Salah</div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-gem"></div>
+    <div class="divider-line right"></div>
+  </div>
+
+  <div class="tagline">Everything is temporary except God…!</div>
+
+  <div class="socials">
+    <!-- Snapchat -->
+    <a class="social-btn" href="https://snapchat.com/t/k0yjKQ2v" target="_blank">
+      <div class="btn-corner tl"></div><div class="btn-corner tr"></div>
+      <div class="btn-corner bl"></div><div class="btn-corner br"></div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.166 2c.766 0 3.433.212 4.7 2.938.393.853.3 2.276.225 3.408l-.012.19c-.003.05.029.099.08.12.197.08.56.028.896-.037.16-.03.315-.06.463-.071.354-.026.69.08.855.275a.56.56 0 0 1 .122.427c-.047.39-.487.68-.837.865-.107.057-.218.107-.326.155-.33.148-.67.3-.77.578-.054.153-.026.34.083.553.275.54.755 1.01 1.31 1.317.249.14.577.26.836.334.176.05.276.23.225.407-.208.739-1.25 1.22-2.107 1.43-.166.042-.257.207-.203.372.11.348.293.677.476 1.012.235.432.48.88.554 1.372.014.094-.05.18-.144.196-.39.066-.723-.05-1.055-.165-.36-.12-.717-.24-1.157-.162-.28.05-.57.163-.868.277-.48.183-.97.37-1.526.37-.539 0-1.023-.185-1.496-.364-.305-.116-.601-.227-.877-.277-.432-.077-.783.041-1.137.16-.32.107-.647.217-1.043.157-.094-.014-.16-.1-.147-.196.073-.495.318-.945.553-1.378.185-.337.37-.668.48-1.018.054-.165-.037-.33-.2-.372C5.4 14.37 4.36 13.888 4.15 13.15a.265.265 0 0 1 .226-.407c.26-.073.588-.193.837-.334.555-.307 1.035-.777 1.31-1.317.11-.213.137-.4.083-.553-.1-.277-.44-.43-.77-.578-.109-.048-.22-.098-.326-.155-.35-.185-.79-.475-.837-.865a.56.56 0 0 1 .122-.427c.165-.196.501-.301.855-.275.148.011.303.041.463.071.337.065.7.116.896.037.05-.021.083-.07.08-.12l-.012-.19C6.99 7.15 6.897 5.726 7.29 4.873 8.557 2.147 11.4 2 12.166 2Z" fill="#FFFC00"/>
+        </svg>
+      </div>
+      <span class="btn-label">Snapchat</span>
+    </a>
+
+    <!-- Instagram -->
+    <a class="social-btn" href="https://www.instagram.com/ahmad___salah1?igsh=MXlpbTU2YzFwc2Ey&utm_source=qr" target="_blank">
+      <div class="btn-corner tl"></div><div class="btn-corner tr"></div>
+      <div class="btn-corner bl"></div><div class="btn-corner br"></div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="ig" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f09433"/>
+              <stop offset="25%" stop-color="#e6683c"/>
+              <stop offset="50%" stop-color="#dc2743"/>
+              <stop offset="75%" stop-color="#cc2366"/>
+              <stop offset="100%" stop-color="#bc1888"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="url(#ig)" stroke-width="2" fill="none"/>
+          <circle cx="12" cy="12" r="4" stroke="url(#ig)" stroke-width="2" fill="none"/>
+          <circle cx="17.5" cy="6.5" r="1.5" fill="url(#ig)"/>
+        </svg>
+      </div>
+      <span class="btn-label">Instagram</span>
+    </a>
+
+    <!-- Facebook -->
+    <a class="social-btn" href="https://www.facebook.com/share/1CEVdUtLST/?mibextid=wwXIfr" target="_blank">
+      <div class="btn-corner tl"></div><div class="btn-corner tr"></div>
+      <div class="btn-corner bl"></div><div class="btn-corner br"></div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="#1877F2">
+          <path d="M24 12.073C24 5.404 18.627 0 12 0S0 5.404 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.514c-1.491 0-1.956.93-1.956 1.883v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+        </svg>
+      </div>
+      <span class="btn-label">Facebook</span>
+    </a>
+
+    <!-- WhatsApp -->
+    <a class="social-btn" href="https://whatsapp.com/dl/" target="_blank">
+      <div class="btn-corner tl"></div><div class="btn-corner tr"></div>
+      <div class="btn-corner bl"></div><div class="btn-corner br"></div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="#25D366">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+      </div>
+      <span class="btn-label">WhatsApp</span>
+    </a>
+  </div>
+</div>
+
+<div class="footer">✦ Ahmad Salah ✦</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 60);
+});
+
+// Cosmos canvas - star field
+const cosmos = document.getElementById('cosmos');
+const ctx = cosmos.getContext('2d');
+let W, H, stars = [], nebula = [];
+
+function resize() {
+  W = cosmos.width = window.innerWidth;
+  H = cosmos.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 300; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.4,
+      a: Math.random(),
+      s: (Math.random() - 0.5) * 0.02,
+      tw: Math.random() * Math.PI * 2,
+      ts: 0.005 + Math.random() * 0.015,
+      gold: Math.random() < 0.15
+    });
+  }
+}
+
+function drawCosmos() {
+  ctx.clearRect(0, 0, W, H);
+  for (let s of stars) {
+    s.tw += s.ts;
+    s.a = 0.3 + Math.sin(s.tw) * 0.4;
+    const color = s.gold ? `rgba(201,168,76,${s.a})` : `rgba(255,255,255,${s.a * 0.8})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (s.r > 0.9 && s.gold) {
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(201,168,76,0.6)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+  requestAnimationFrame(drawCosmos);
+}
+
+window.addEventListener('resize', resize);
+resize();
+drawCosmos();
+
+// Particles canvas
+const pCanvas = document.getElementById('particles');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeP() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeP();
+window.addEventListener('resize', resizeP);
+
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: window.innerHeight + Math.random() * 200,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -(0.3 + Math.random() * 0.8),
+    r: 0.5 + Math.random() * 2,
+    a: Math.random() * 0.6 + 0.1,
+    gold: Math.random() < 0.6
+  });
+}
+
+function drawParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  for (let p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -10) {
+      p.y = pCanvas.height + 10;
+      p.x = Math.random() * pCanvas.width;
+    }
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    pCtx.fillStyle = p.gold ? `rgba(201,168,76,${p.a})` : `rgba(200,200,255,${p.a * 0.5})`;
+    pCtx.fill();
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// Music
+const overlay = document.getElementById('musicOverlay');
+const music = document.getElementById('bgMusic');
+
+overlay.addEventListener('click', () => {
+  music.play();
+  overlay.classList.add('hidden');
+});
+</script>
+</body>
+</html>
